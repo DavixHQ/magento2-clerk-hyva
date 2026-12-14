@@ -1,0 +1,32 @@
+{
+    "name": "davix/module-clerk-hyva",
+    "description": "Hyvä compatibility for the Clerk.io Magento 2 extension (clerk/magento2). Tracking, live search and Powerstep without jQuery or RequireJS.",
+    "license": "MIT",
+    "type": "magento2-module",
+    "keywords": ["magento2", "hyva", "hyva-themes", "clerk", "clerkio", "hyva-compatibility"],
+    "homepage": "https://github.com/DavixHQ/magento2-clerk-hyva",
+    "authors": [
+        {
+            "name": "Davix",
+            "homepage": "https://davix.uk"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/DavixHQ/magento2-clerk-hyva/issues",
+        "source": "https://github.com/DavixHQ/magento2-clerk-hyva"
+    },
+    "require": {
+        "clerk/magento2": "^4.9",
+        "hyva-themes/magento2-compat-module-fallback": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Davix\\ClerkHyva\\": ""}
+    },
+    "extra": {
+        "slug": "dx-clerk-hyva",
+        "title": "ClerkHyva - Hyvä compatibility for the Clerk.io Magento 2 extension",
+        "creator": "Davix",
+        "magento-module-name": "Davix_ClerkHyva"
+    }
+}

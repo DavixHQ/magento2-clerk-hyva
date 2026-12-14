@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+    Registers this module as the Hyvä compatibility module for Clerk_Clerk.
+    On Hyvä themes, any Clerk_Clerk::<template> that exists in this module's
+    view/frontend/templates is used instead of the original. Luma themes are unaffected.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Hyva\CompatModuleFallback\Model\CompatModuleRegistry">
+        <arguments>
+            <argument name="compatModules" xsi:type="array">
+                <item name="davix_clerk_hyva" xsi:type="array">
+                    <item name="original_module" xsi:type="string">Clerk_Clerk</item>
+                    <item name="compat_module" xsi:type="string">Davix_ClerkHyva</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+</config>

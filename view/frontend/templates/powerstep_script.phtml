@@ -1,0 +1,94 @@
+<?php
+/**
+ * Hyvä version of Clerk_Clerk::powerstep_script.phtml (no RequireJS / jQuery).
+ *
+ * The popup is shown when:
+ *  - the page loads after a (non-AJAX) add to cart, detected from Hyvä's "mage-messages"
+ *    cookie containing a success message (replaces the Luma [data-ui-id="message-success"] check), or
+ *  - something dispatches a "clerk-powerstep-show" event on window, e.g. a custom AJAX
+ *    add-to-cart: window.dispatchEvent(new CustomEvent('clerk-powerstep-show'))
+ *    (replaces the Luma jQuery "ajax:addToCart" event, which does not exist in Hyvä).
+ *
+ * @var \Clerk\Clerk\Block\PowerstepScripts $block
+ * @var \Hyva\Theme\ViewModel\HyvaCsp|null $hyvaCsp
+ */
+if ($block->shouldShow()):
+?>
+<script>
+    (function () {
+        var popupUrl = <?= json_encode($block->getUrl('clerk/powerstep/popup')) ?>;
+
+        function removeExistingPopup() {
+            document.querySelectorAll('#clerk_powerstep').forEach(function (el) {
+                el.remove();
+            });
+        }
+
+        function getPowerstepPopup(isAjax) {
+            removeExistingPopup();
+
+            fetch(popupUrl + (isAjax ? '?isAjax=1' : ''), {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            })
+                .then(function (res) { return res.ok ? res.text() : ''; })
+                .then(function (html) {
+                    if (!html || !html.trim()) {
+                        return;
+                    }
+                    document.body.insertAdjacentHTML('beforeend', html);
+                    if (typeof Clerk === 'function') {
+                        Clerk('ui', 'popup', '.clerk-popup', 'show');
+                        Clerk('content', '.clerk_powerstep_templates > span');
+                    }
+                })
+                .catch(function () {});
+        }
+
+        // "Continue Shopping" button inside the injected popup (scripts in injected HTML don't run).
+        document.addEventListener('click', function (event) {
+            if (event.target.closest && event.target.closest('.clerk_powerstep_close')) {
+                event.preventDefault();
+                if (typeof Clerk === 'function') {
+                    try { Clerk('ui', 'popup', '.clerk-popup', 'hide'); } catch (e) {}
+                }
+                var popup = document.getElementById('clerk_powerstep');
+                if (popup) {
+                    popup.style.display = 'none';
+                }
+            }
+        });
+
+        // AJAX add to cart hook
+        window.addEventListener('clerk-powerstep-show', function () {
+            getPowerstepPopup(true);
+        });
+
+        // Read Magento's flash messages before Hyvä's message component consumes the cookie.
+        function hasSuccessMessageCookie() {
+            var match = document.cookie.match(/(?:^|;\s*)mage-messages=([^;]*)/);
+            if (!match || !match[1]) {
+                return false;
+            }
+            try {
+                var messages = JSON.parse(decodeURIComponent(match[1]));
+                return Array.isArray(messages) && messages.some(function (m) {
+                    return m && m.type === 'success';
+                });
+            } catch (e) {
+                return false;
+            }
+        }
+
+        if (hasSuccessMessageCookie()) {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { getPowerstepPopup(false); }, {once: true});
+            } else {
+                getPowerstepPopup(false);
+            }
+        }
+    })();
+</script>
+<?php isset($hyvaCsp) && $hyvaCsp->registerInlineScript() ?>
+<?php endif; ?>

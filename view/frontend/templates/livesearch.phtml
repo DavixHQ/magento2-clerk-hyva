@@ -1,0 +1,43 @@
+<?php
+/**
+ * Hyvä version of Clerk_Clerk::livesearch.phtml (no RequireJS / jQuery).
+ *
+ * @var \Clerk\Clerk\Block\LiveSearch $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Hyva\Theme\ViewModel\HyvaCsp|null $hyvaCsp
+ */
+?>
+<span
+    class="clerk"
+    data-template="@<?= $escaper->escapeHtmlAttr($block->getLiveSearchTemplate()) ?>"
+    data-instant-search-suggestions="<?= $escaper->escapeHtmlAttr($block->getSuggestions() ?: '0') ?>"
+    data-instant-search-categories="<?= $escaper->escapeHtmlAttr($block->getCategories() ?: '0') ?>"
+    data-instant-search-pages="<?= $escaper->escapeHtmlAttr($block->getPages() ?: '0') ?>"
+    <?php if ('all' !== $block->getPagesType()): ?>
+    data-instant-search-pages-type="<?= $escaper->escapeHtmlAttr($block->getPagesType()) ?>"
+    <?php endif; ?>
+    data-instant-search-positioning="<?= $escaper->escapeHtmlAttr($block->getDropdownPosition()) ?>"
+    data-instant-search="<?= $escaper->escapeHtmlAttr(!empty($block->getInputSelector()) ? $block->getInputSelector() : '#search') ?>"
+></span>
+<?php if (!empty($block->getFormSelector())):
+    $searchPageRoute = $block->getShopBaseDomainUrl() . 'catalogsearch/result';
+?>
+    <script>
+        (function () {
+            function clerkSetSearchFormAction() {
+                document.querySelectorAll(<?= json_encode((string) $block->getFormSelector()) ?>).forEach(function (form) {
+                    form.setAttribute('action', <?= json_encode($searchPageRoute) ?>);
+                });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', clerkSetSearchFormAction, {once: true});
+            } else {
+                clerkSetSearchFormAction();
+            }
+        })();
+    </script>
+    <?php isset($hyvaCsp) && $hyvaCsp->registerInlineScript() ?>
+    <style>
+        #search_autocomplete { display: none !important; }
+    </style>
+<?php endif; ?>
